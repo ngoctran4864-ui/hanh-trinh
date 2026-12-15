@@ -2056,7 +2056,7 @@ function askPlayer(cb){
   window.scrollTo(0,0);kh=null;app.innerHTML='';
   var hero=el('div','hero');hero.innerHTML=HEROIMG()+'<div class="bubble"><b>Chú lính:</b> Xin chào! Bạn hãy cho mình biết <b>họ tên</b> và <b>lớp</b> nhé!</div>';app.appendChild(hero);
   var c=el('div','card');
-  c.innerHTML='<h2 style="margin-top:0">Bạn là ai nhỉ?</h2><label style="font-weight:800;display:block;margin:10px 0 4px">Họ và tên</label><input id="pName" class="bigsel" maxlength="40" autocomplete="off" placeholder="Ví dụ: Nguyễn Văn An"><label style="font-weight:800;display:block;margin:14px 0 4px">Lớp</label><input id="pCls" class="bigsel" maxlength="10" autocomplete="off" placeholder="Ví dụ: 3A"><div class="row" style="margin-top:18px"><button class="btn" id="pOk" style="font-size:1.1rem">✅ Bắt đầu</button></div><p id="pMsg" style="color:#d62828;margin:10px 0 0"></p>';
+  c.innerHTML='<h2 style="margin-top:0">Bạn là ai nhỉ?</h2><label style="font-weight:800;display:block;margin:10px 0 4px">Họ và tên</label><input id="pName" class="bigsel" maxlength="40" autocomplete="off" placeholder="Ví dụ: Nguyễn Văn An"><label style="font-weight:800;display:block;margin:14px 0 4px">Lớp</label><input id="pCls" class="bigsel" maxlength="10" autocomplete="off" placeholder="Ví dụ: 3A (số đầu là khối)"><div class="row" style="margin-top:18px"><button class="btn" id="pOk" style="font-size:1.1rem">✅ Bắt đầu</button></div><p id="pMsg" style="color:#d62828;margin:10px 0 0"></p>';
   app.appendChild(c);
   var L=plist();
   if(L.length){var d=el('div','card');d.innerHTML='<h3 style="margin-top:0">Hoặc chọn tên đã dùng trên máy này</h3>';var w=el('div','row');
@@ -2064,7 +2064,7 @@ function askPlayer(cb){
   $('#pOk').onclick=function(){
     var n=$('#pName').value.replace(/\s+/g,' ').trim(),k=$('#pCls').value.replace(/\s+/g,'').toUpperCase();
     if(n.length<2){$('#pMsg').textContent='Bạn hãy nhập họ và tên nhé!';return}
-    if(!k){$('#pMsg').textContent='Bạn hãy nhập lớp nhé!';return}
+    if(!/^[1-5]/.test(k)){$('#pMsg').textContent='Lớp phải bắt đầu bằng số khối từ 1 đến 5, ví dụ: 3A nhé!';return}
     setPlayer({name:n,cls:k});cb();
   };
 }
@@ -2511,7 +2511,7 @@ var hg=null,hs=null;
 function showHome(){
   window.scrollTo(0,0);kh=null;app.innerHTML='';
   var hero=el('div','hero');
-  hero.innerHTML=HEROIMG()+'<div class="bubble"><b>Chú lính:</b> Chào bạn! Hãy chọn <b>khối lớp</b>, rồi chọn <b>môn học</b> muốn ôn tập nhé!</div>';
+  hero.innerHTML=HEROIMG()+'<div class="bubble"><b>Chú lính:</b> Chào bạn! Hãy chọn <b>môn học</b> muốn ôn tập nhé!</div>';
   app.appendChild(hero);
   var c=el('div','card');
   c.innerHTML='<h2 style="margin-top:0">Chọn khối và môn học</h2>'
@@ -2530,6 +2530,9 @@ function showHome(){
       var s=SUBJ.filter(function(x){return x[0]===sid})[0],ok=!!D[sid+'-'+g];
       return '<option value="'+sid+'"'+(ok?'':' disabled')+(hs===sid&&ok?' selected':'')+'>'+s[2]+' '+s[1]+(ok?'':' (sắp ra mắt)')+'</option>'}).join('');
   }
+  var pg=PLAYER?+(String(PLAYER.cls).charAt(0)):0;
+  if(pg>=1&&pg<=5){hg=pg;G.value=String(pg);G.style.display='none';if(G.previousElementSibling)G.previousElementSibling.style.display='none';
+    var ti=c.querySelector('h2');if(ti)ti.textContent='Chào '+PLAYER.name+' – lớp '+PLAYER.cls+'! Chọn môn học nhé';}
   fillS();
   G.onchange=function(){hg=+G.value||null;hs=null;try{localStorage.setItem(KEY+'-hg',G.value)}catch(e){}fillS();$('#goMsg').textContent=''};
   S.onchange=function(){hs=S.value||null;$('#goMsg').textContent=''};
