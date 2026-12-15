@@ -103,6 +103,7 @@ button{font:inherit;cursor:pointer}
 <div class="top">
   <h1>🚀 Hành trình khám phá<br><small style="font-weight:400;color:var(--mut)">Ôn tập cuối học kì I · Chào mừng ngày thành lập Quân đội nhân dân Việt Nam 22/12 ⭐</small></h1>
   
+  <button class="btn ghost" id="whobtn" style="padding:8px 14px" title="Đổi người học">👤 Chưa nhập tên</button>
   <button class="btn ghost" id="homebtn" style="padding:8px 14px">🏠 Chọn môn học</button>
 </div>
 <div class="wrap" id="app"></div>
@@ -2041,6 +2042,46 @@ var KEY='hanhtrinh-hk1-v1';
 var save={};
 try{save=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){save={}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+var WEBHOOK='https://script.google.com/macros/s/AKfycbwzVQmexd40aMqZ7Z1fvvC20hHyj6b7YAt8YqY0D5S7J6OLmhYanhj41qCL3Qgl91eE/exec',PLAYER=null,QK='hanhtrinh-queue';
+function pSlug(p){return (p.name+'|'+p.cls).toLowerCase().replace(/\s+/g,' ').trim()}
+function plist(){try{return JSON.parse(localStorage.getItem('hanhtrinh-players')||'[]')}catch(e){return []}}
+function setPlayer(p){
+  PLAYER=p;try{localStorage.setItem('hanhtrinh-player',JSON.stringify(p));var L=plist().filter(function(x){return pSlug(x)!==pSlug(p)});L.unshift(p);localStorage.setItem('hanhtrinh-players',JSON.stringify(L.slice(0,60)))}catch(e){}
+  KEY='hanhtrinh-hk1-v1-'+pSlug(p);try{save=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){save={}}
+  var b=document.getElementById('whobtn');if(b)b.textContent='👤 '+p.name+' · '+p.cls;
+  try{var g0=+localStorage.getItem(KEY+'-hg');hg=(g0>=1&&g0<=5)?g0:null}catch(e){}
+}
+function loadPlayer(){var p=null;try{p=JSON.parse(localStorage.getItem('hanhtrinh-player')||'null')}catch(e){}if(p&&p.name&&p.cls)setPlayer(p);return !!PLAYER}
+function askPlayer(cb){
+  window.scrollTo(0,0);kh=null;app.innerHTML='';
+  var hero=el('div','hero');hero.innerHTML=HEROIMG()+'<div class="bubble"><b>Chú lính:</b> Xin chào! Bạn hãy cho mình biết <b>họ tên</b> và <b>lớp</b> nhé!</div>';app.appendChild(hero);
+  var c=el('div','card');
+  c.innerHTML='<h2 style="margin-top:0">Bạn là ai nhỉ?</h2><label style="font-weight:800;display:block;margin:10px 0 4px">Họ và tên</label><input id="pName" class="bigsel" maxlength="40" autocomplete="off" placeholder="Ví dụ: Nguyễn Văn An"><label style="font-weight:800;display:block;margin:14px 0 4px">Lớp</label><input id="pCls" class="bigsel" maxlength="10" autocomplete="off" placeholder="Ví dụ: 3A"><div class="row" style="margin-top:18px"><button class="btn" id="pOk" style="font-size:1.1rem">✅ Bắt đầu</button></div><p id="pMsg" style="color:#d62828;margin:10px 0 0"></p>';
+  app.appendChild(c);
+  var L=plist();
+  if(L.length){var d=el('div','card');d.innerHTML='<h3 style="margin-top:0">Hoặc chọn tên đã dùng trên máy này</h3>';var w=el('div','row');
+    L.forEach(function(p){var b=el('button','btn ghost','👤 '+p.name+' · '+p.cls);b.onclick=function(){setPlayer(p);cb()};w.appendChild(b)});d.appendChild(w);app.appendChild(d)}
+  $('#pOk').onclick=function(){
+    var n=$('#pName').value.replace(/\s+/g,' ').trim(),k=$('#pCls').value.replace(/\s+/g,'').toUpperCase();
+    if(n.length<2){$('#pMsg').textContent='Bạn hãy nhập họ và tên nhé!';return}
+    if(!k){$('#pMsg').textContent='Bạn hãy nhập lớp nhé!';return}
+    setPlayer({name:n,cls:k});cb();
+  };
+}
+function qget(){try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return []}}
+function qset(a){try{localStorage.setItem(QK,JSON.stringify(a))}catch(e){}}
+var SENDING=false;
+function FLUSH(){
+  if(!WEBHOOK||SENDING)return;var a=qget();if(!a.length)return;SENDING=true;
+  var it=a[0];
+  fetch(WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(it)}).then(function(){var b=qget();b.shift();qset(b);SENDING=false;FLUSH()}).catch(function(){SENDING=false});
+}
+function REPORT(rec){
+  if(!WEBHOOK||!PLAYER)return;
+  var p=LBL(kh).split(' '),g=p.pop();rec.name=PLAYER.name;rec.cls=PLAYER.cls;rec.subj=p.join(' ');rec.grade=g;rec.ts=new Date().toISOString();
+  var a=qget();a.push(rec);qset(a);FLUSH();
+}
+window.addEventListener('online',FLUSH);
 function starsOf(k,i){return (save[k+'-'+i]||0)}
 function starStr(n){return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n)}
 
@@ -2175,6 +2216,7 @@ function showReward(){
   if(nextIdx(L)<L.length){showMap();return}
   var got=0;for(var i=0;i<L.length;i++)got+=starsOf(kh,i);
   var pct=got/(L.length*3);
+  if(!save[kh+'-medal'])REPORT({st:0,title:'Nhận huy chương',stars:got,pct:Math.round(pct*100)});
   save[kh+'-medal']=1;persist();
   var praise=pct>=0.85?'Bạn học giỏi tuyệt vời, nhớ bài rất chắc! Chú lính rất tự hào về bạn!':(pct>=0.6?'Bạn làm rất tốt! Cố gắng thêm một chút nữa là có đủ 3 sao ở mọi trạm rồi!':'Bạn đã kiên trì đi hết hành trình, thật đáng khen! Hãy quay lại các trạm để lấy thêm sao nhé!');
   app.innerHTML='';
@@ -2275,6 +2317,7 @@ function showResult(){
   var avg=Q.sc.reduce(function(a,b){return a+b},0)/Q.sc.length;
   var st=avg>=0.85?3:(avg>=0.6?2:(avg>=0.3?1:0));
   var key=kh+'-'+Q.i;
+  REPORT({st:Q.i+1,title:D[kh][Q.i].t,stars:st,pct:Math.round(avg*100)});
   if(st>(save[key]||0)){save[key]=st;persist()}
   else if(!save[key]&&st===0){save[key]=0}
   app.innerHTML='';
@@ -2496,9 +2539,10 @@ function showHome(){
     kh=S.value+'-'+G.value;showMap();
   };
 }
-$('#homebtn').onclick=showHome;
-try{var g0=+localStorage.getItem(KEY+'-hg');if(g0>=1&&g0<=5)hg=g0}catch(e){}
-showHome();
+$('#homebtn').onclick=function(){if(PLAYER)showHome();else askPlayer(showHome)};
+$('#whobtn').onclick=function(){askPlayer(showHome)};
+if(loadPlayer())showHome();else askPlayer(showHome);
+FLUSH();
 </script>
 </body>
 </html>
