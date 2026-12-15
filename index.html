@@ -18,6 +18,7 @@ button{font:inherit;cursor:pointer}
 .top select{font:inherit;padding:8px 12px;border-radius:12px;border:2px solid var(--pri);background:var(--card);color:var(--ink);font-weight:700}
 .wrap{max-width:900px;margin:0 auto;padding:18px}
 .hero{display:flex;gap:14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 18px;margin-bottom:18px}
+.hero .himg{flex:none;height:96px;width:auto}
 .hero svg{flex:none;width:84px;height:84px}
 .bubble{font-size:1.02rem}
 .bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
@@ -76,6 +77,7 @@ button{font:inherit;cursor:pointer}
 .big{font-size:2.6rem;text-align:center;letter-spacing:6px}
 .mapbox{border-radius:22px;overflow:hidden;border:3px solid var(--line);background:#f7fbff}
 .mp:not(.lock):hover circle{stroke-width:7}
+.sjump{animation:sj .7s ease-in-out infinite}@keyframes sj{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}@media (prefers-reduced-motion:reduce){.sjump{animation:none}}
 .pulse{animation:pl 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pl{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.2;transform:scale(1.25)}}
 .shake{animation:sh .4s}
@@ -92,7 +94,8 @@ button{font:inherit;cursor:pointer}
 .hs:focus{outline:none;stroke:#2f80ed}
 .hswrap{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;margin:8px 0}
 .qimg{display:block;max-width:100%;height:auto;border:2px solid var(--line);border-radius:12px;background:#fff;margin:8px 0}
-@media (max-width:560px){.top{padding:8px 12px;gap:8px}.top h1{min-width:0;font-size:1rem}.top h1 small{display:none}.top label{display:none}.wrap{padding:12px}.hero svg{width:64px;height:64px}}
+@media (max-width:560px){.top{padding:8px 12px;gap:8px}.top h1{min-width:0;font-size:1rem}.top h1 small{display:none}.top label{display:none}.wrap{padding:12px}.hero .himg{flex:none;height:96px;width:auto}
+.hero svg{width:64px;height:64px}.hero .himg{height:78px}}
 .note{font-size:.88rem;color:var(--mut);text-align:center;margin:20px 0 6px}
 .bigsel{width:100%;font:inherit;font-size:1.1rem;padding:12px 14px;border-radius:14px;border:3px solid var(--pri);background:#fff;color:var(--ink);font-weight:700}.bigsel:disabled{opacity:.6}.big{color:#f5a623}.note{margin:20px auto 6px!important;max-width:900px;padding:0 18px}.top{padding-left:max(18px,calc((100% - 900px)/2 + 18px))!important;padding-right:max(18px,calc((100% - 900px)/2 + 18px))!important}.note{text-wrap:balance}@media (max-width:640px){.note{font-size:.76rem}}</style>
 </head>
@@ -2028,6 +2031,7 @@ MC('Từ "chạy" trong câu "Đồng hồ chạy đúng giờ." mang nghĩa gì
 
 
 /* ---------- Tiện ích ---------- */
+function HEROIMG(){return '<img class="himg" alt="" src="'+IMG('img/sold_wave.png')+'">'}
 function IMG(p){try{return (window.IMGS&&window.IMGS[p])||p}catch(e){return p}}
 function $(s,r){return (r||document).querySelector(s)}
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e}
@@ -2069,12 +2073,55 @@ function deco(k,x,y,c){
   return o;
 }
 function PTS_FOR(n){var A=PTS_A;if(n===7)return A;if(n===6)return [0,1,3,4,5,6,7].map(function(i){return A[i]});if(n===5)return [0,2,4,5,6,7].map(function(i){return A[i]});return PTS_B}
-var PTS_A=[[572,118],[422,212],[390,320],[315,410],[300,515],[583,620],[327,712],[460,860]];
-var PTS_B=[[572,118],[422,212],[390,320],[315,410],[300,515],[583,620],[203,690],[640,752],[460,860]];
+var PTS_A=[[264,176],[527,163],[492,290],[220,413],[633,396],[422,501],[290,615],[571,712]];
+var PTS_B=[[264,176],[527,163],[492,290],[220,413],[633,396],[422,501],[290,615],[176,765],[571,712]];
 function nextIdx(L){for(var i=0;i<L.length;i++){if(save[kh+'-'+i]===undefined)return i}return L.length}
+var CH_A=[[300, 125, 0], [332, 162, -1], [332, 207, -1], [367, 232, -1], [497, 232, -1], [560, 250, 1], [497, 302, -1], [437, 321, 2], [397, 312, -1], [352, 357, -1], [282, 362, -1], [185, 450, 3], [292, 357, -1], [567, 362, -1], [587, 352, -1], [622, 387, -1], [622, 422, -1], [650, 455, 4], [637, 457, -1], [587, 507, -1], [517, 507, -1], [470, 525, 5], [447, 577, -1], [377, 642, -1], [287, 642, -1], [250, 700, 6], [277, 647, -1], [377, 642, -1], [452, 572, -1], [657, 572, -1], [662, 722, -1], [640, 760, 7]],CH_B=[[300, 125, 0], [332, 162, -1], [332, 207, -1], [367, 232, -1], [497, 232, -1], [560, 250, 1], [497, 302, -1], [437, 321, 2], [397, 312, -1], [352, 357, -1], [282, 362, -1], [185, 450, 3], [292, 357, -1], [567, 362, -1], [587, 352, -1], [622, 387, -1], [622, 422, -1], [650, 455, 4], [790, 445, 8], [777, 447, -1], [727, 497, -1], [522, 502, -1], [470, 525, 5], [447, 577, -1], [377, 642, -1], [287, 642, -1], [250, 700, 6], [277, 647, -1], [377, 642, -1], [452, 572, -1], [657, 572, -1], [662, 722, -1], [640, 760, 7]];
+function CHAIN_FOR(n){
+  var c=(n>=8)?CH_B:CH_A,ids=(n===7)?[0,1,2,3,4,5,6,7]:(n===6?[0,1,3,4,5,6,7]:(n===5?[0,2,4,5,6,7]:[0,1,2,3,4,8,5,6,7]));
+  var wp=c.map(function(w){return [w[0],w[1]]}),pos=ids.map(function(id){for(var k=0;k<c.length;k++){if(c[k][2]===id)return k}return 0});
+  return {wp:wp,pos:pos,pts:pos.map(function(k){return wp[k]})};
+}
+function SPL(wp,upto){
+  var d='M'+wp[0][0]+' '+wp[0][1],N=wp.length;
+  for(var i=0;i<upto;i++){var p0=wp[Math.max(0,i-1)],p1=wp[i],p2=wp[i+1],p3=wp[Math.min(N-1,i+2)];
+    d+=' C'+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+' '+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+' '+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+' '+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+' '+p2[0]+' '+p2[1]}
+  return d;
+}
+function SOLDIER_WALK(box,ch,n,target){
+  var key=kh+'-pos',from=save[key];if(from===undefined||from>target)from=Math.min(target,0);
+  var im=box.querySelector('#soldimg'),ns='http://www.w3.org/2000/svg';
+  var path=document.createElementNS(ns,'path');path.setAttribute('d',SPL(ch.wp,ch.wp.length-1));
+  function lenTo(k){var wi=ch.pos[k];if(wi<=0)return 0;var p=document.createElementNS(ns,'path');p.setAttribute('d',SPL(ch.wp,wi));return p.getTotalLength()}
+  function put(x,y,flip,fr){
+    var w=44,h=70,fx=x+44,fy=y+34;
+    im.setAttribute('href',IMG('img/sold'+fr+'.png'));
+    im.setAttribute('transform','translate('+(flip?fx+w/2:fx-w/2)+','+(fy-h)+')'+(flip?' scale(-1,1)':''));
+  }
+  var L0=lenTo(from),L1=lenTo(target);
+  var p0=path.getPointAtLength(L0);put(p0.x,p0.y,false,1);
+  save[key]=target;persist();
+  if(L1<=L0)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){var pe=path.getPointAtLength(L1);put(pe.x,pe.y,false,1);return}
+  var dur=Math.min(3600,Math.max(1400,(L1-L0)*6)),t0=null,last=p0.x,flip=false;
+  setTimeout(function(){
+    function step(ts){
+      if(!document.body.contains(im))return;
+      if(t0===null)t0=ts;
+      var u=Math.min(1,(ts-t0)/dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      var pt=path.getPointAtLength(L0+(L1-L0)*e),dx=pt.x-last;
+      var fr=u>=1?1:[0,1,2,1][Math.floor(ts/130)%4];
+      if(Math.abs(dx)>0.2){flip=dx<0;last=pt.x}
+      put(pt.x,pt.y-(u>=1?0:Math.abs(Math.sin(ts/130*Math.PI))*3),flip,fr);
+      if(u<1)requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  },450);
+}
 function drawMap(L,onLocked){
-  var pts=PTS_FOR(L.length),svg='',nx=nextIdx(L),all=nx>=L.length,medal=!!save[kh+'-medal'];
+  var CHN=CHAIN_FOR(L.length),pts=CHN.pts,svg='',nx=nextIdx(L),all=nx>=L.length,medal=!!save[kh+'-medal'];
   svg+='<image href="'+IMG('map_bg.jpg')+'" x="0" y="0" width="900" height="900"/>';
+  (function(){var d=SPL(CHAIN_FOR(L.length).wp,CHAIN_FOR(L.length).wp.length-1);svg+='<path d="'+d+'" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><path d="'+d+'" fill="none" stroke="#f08a24" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>'})();
   for(var i=0;i<=L.length;i++){
     var p=pts[i],isR=(i===L.length),b=isR?null:L[i];
     var st=isR?0:starsOf(kh,i),done=isR?medal:(save[kh+'-'+i]!==undefined);
@@ -2090,8 +2137,10 @@ function drawMap(L,onLocked){
       +((!isR&&done)?'<text x="'+p[0]+'" y="'+(p[1]+52)+'" text-anchor="middle" font-size="17" fill="#f5a623" stroke="#fff" stroke-width="3" paint-order="stroke">'+starStr(st)+'</text>':'')
       +'</g>';
   }
+  svg+='<g id="sold" style="pointer-events:none"><image id="soldimg" href="'+IMG('img/sold1.png')+'" width="44" height="70"/></g>';
   var box=el('div','mapbox');
   box.innerHTML='<svg viewBox="0 0 900 900" style="width:100%;height:auto;display:block" role="group" aria-label="Bản đồ hành trình">'+svg+'</svg>';
+  SOLDIER_WALK(box,CHN,L.length,all?L.length:nx);
   box.querySelectorAll('.mp').forEach(function(g){
     var idx=+g.getAttribute('data-i'),locked=g.classList.contains('lock');
     var go=function(){if(locked){onLocked(idx);return}if(idx===L.length)showReward();else showLesson(idx)};
@@ -2108,12 +2157,12 @@ function showMap(){
   for(var i=0;i<L.length;i++){got+=starsOf(kh,i)}
   app.innerHTML='';
   var hero=el('div','hero');
-  var msg=save[kh+'-medal']?'Chú robot lính đã trao huy chương cho bạn rồi! Bạn có thể làm lại các trạm để lấy đủ 3 sao nhé!':(nx>=L.length?'Bạn đã vượt qua tất cả các trạm! Hãy bấm vào trạm cuối cùng để nhận huy chương nhé! 🎖️':(nx===0?'Chào bạn! Mình là Bit, chú robot lính. Hãy bấm vào trạm số 1 để bắt đầu hành trình '+LBL(kh)+' nhé!':'Bạn đã qua '+nx+'/'+L.length+' trạm. Trạm tiếp theo là <b>trạm '+(nx+1)+'</b>: '+L[nx].t+'.'));
-  hero.innerHTML=ROBOT+'<div style="flex:1"><div class="bubble" id="hint"><b>Bit:</b> '+msg+'</div><div class="bar"><i style="width:'+Math.round(got/tot*100)+'%"></i></div><small style="color:var(--mut)">Sao đã thu thập: '+got+'/'+tot+' ⭐ · Hoàn thành trạm trước mới mở được trạm sau</small></div>';
+  var msg=save[kh+'-medal']?'Chú lính đã trao huy chương cho bạn rồi! Bạn có thể làm lại các trạm để lấy đủ 3 sao nhé!':(nx>=L.length?'Bạn đã vượt qua tất cả các trạm! Hãy bấm vào trạm cuối cùng để nhận huy chương nhé! 🎖️':(nx===0?'Chào bạn! Mình là chú lính nhỏ. Hãy bấm vào trạm số 1 để bắt đầu hành trình '+LBL(kh)+' nhé!':'Bạn đã qua '+nx+'/'+L.length+' trạm. Trạm tiếp theo là <b>trạm '+(nx+1)+'</b>: '+L[nx].t+'.'));
+  hero.innerHTML=HEROIMG()+'<div style="flex:1"><div class="bubble" id="hint"><b>Chú lính:</b> '+msg+'</div><div class="bar"><i style="width:'+Math.round(got/tot*100)+'%"></i></div><small style="color:var(--mut)">Sao đã thu thập: '+got+'/'+tot+' ⭐ · Hoàn thành trạm trước mới mở được trạm sau</small></div>';
   app.appendChild(hero);
   app.appendChild(drawMap(L,function(idx){
     var h=$('#hint');
-    h.innerHTML='<b>Bit:</b> 🔒 Trạm này chưa mở. Bạn hãy hoàn thành '+(nx<L.length?'<b>trạm '+(nx+1)+'</b>':'các trạm trước')+' đã nhé!';
+    h.innerHTML='<b>Chú lính:</b> 🔒 Trạm này chưa mở. Bạn hãy hoàn thành '+(nx<L.length?'<b>trạm '+(nx+1)+'</b>':'các trạm trước')+' đã nhé!';
     h.classList.remove('shake');void h.offsetWidth;h.classList.add('shake');
   }));
 }
@@ -2127,10 +2176,10 @@ function showReward(){
   var got=0;for(var i=0;i<L.length;i++)got+=starsOf(kh,i);
   var pct=got/(L.length*3);
   save[kh+'-medal']=1;persist();
-  var praise=pct>=0.85?'Bạn học giỏi tuyệt vời, nhớ bài rất chắc! Chú robot lính rất tự hào về bạn!':(pct>=0.6?'Bạn làm rất tốt! Cố gắng thêm một chút nữa là có đủ 3 sao ở mọi trạm rồi!':'Bạn đã kiên trì đi hết hành trình, thật đáng khen! Hãy quay lại các trạm để lấy thêm sao nhé!');
+  var praise=pct>=0.85?'Bạn học giỏi tuyệt vời, nhớ bài rất chắc! Chú lính rất tự hào về bạn!':(pct>=0.6?'Bạn làm rất tốt! Cố gắng thêm một chút nữa là có đủ 3 sao ở mọi trạm rồi!':'Bạn đã kiên trì đi hết hành trình, thật đáng khen! Hãy quay lại các trạm để lấy thêm sao nhé!');
   app.innerHTML='';
   var c=el('div','card medal');
-  c.innerHTML='<div class="big">🎉🎖️🎉</div>'+SOLDIER+'<h2>Chú robot lính trao huy chương Sao vàng cho bạn!</h2><p style="font-size:1.1rem">Bạn đã vượt qua <b>tất cả '+L.length+' trạm</b> của hành trình '+LBL(kh)+' và thu được <b>'+got+'/'+(L.length*3)+' ⭐</b>.</p><p style="font-size:1.1rem">'+praise+'</p><p style="color:var(--mut)">Chào mừng ngày thành lập Quân đội nhân dân Việt Nam 22/12!</p>';
+  c.innerHTML='<div class="big">🎉🎖️🎉</div><div style="display:flex;justify-content:center;align-items:flex-end;gap:10px;flex-wrap:wrap">'+'<img alt="" style="height:190px;width:auto" src="'+IMG('img/sold_salute.png')+'"></div><h2>Chú lính trao huy chương Sao vàng cho bạn!</h2><p style="font-size:1.1rem">Bạn đã vượt qua <b>tất cả '+L.length+' trạm</b> của hành trình '+LBL(kh)+' và thu được <b>'+got+'/'+(L.length*3)+' ⭐</b>.</p><p style="font-size:1.1rem">'+praise+'</p><p style="color:var(--mut)">Chào mừng ngày thành lập Quân đội nhân dân Việt Nam 22/12!</p>';
   var row=el('div','row');row.style.justifyContent='center';
   var map=el('button','btn','🗺️ Về bản đồ');map.onclick=showMap;row.appendChild(map);
   c.appendChild(row);app.appendChild(c);
@@ -2149,7 +2198,7 @@ function showLesson(i){
   var c=el('div','card content');
   c.innerHTML='<span class="tag">📖 Nội dung chính</span><h2>'+b.i+' '+b.t+'</h2><ul>'+b.c.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
   app.appendChild(c);
-  var hero=el('div','hero');hero.innerHTML=ROBOT+'<div class="bubble"><b>Bit:</b> Đọc kĩ phần nội dung chính rồi bấm nút bên dưới để vượt thử thách nhé! Có '+b.q.length+' câu hỏi đang chờ bạn.</div>';
+  var hero=el('div','hero');hero.innerHTML=HEROIMG()+'<div class="bubble"><b>Chú lính:</b> Đọc kĩ phần nội dung chính rồi bấm nút bên dưới để vượt thử thách nhé! Có '+b.q.length+' câu hỏi đang chờ bạn.</div>';
   app.appendChild(hero);
   var go=el('button','btn','🚀 Bắt đầu thử thách');go.onclick=function(){startQuiz(i)};
   app.appendChild(go);
@@ -2194,7 +2243,7 @@ function showQ(){
 }
 
 
-var FWMSG=['Tuyệt vời! Bạn đã thu thập đủ 3 sao ở trạm này!','Xuất sắc! Bạn nhớ bài thật chắc, chú robot lính xin chúc mừng!','Giỏi quá! Bạn trả lời đúng gần hết các câu, thật đáng khen!','Hoan hô! Bạn là một nhà thám hiểm giỏi, đủ 3 sao rồi!'];
+var FWMSG=['Tuyệt vời! Bạn đã thu thập đủ 3 sao ở trạm này!','Xuất sắc! Bạn nhớ bài thật chắc, chú lính xin chúc mừng!','Giỏi quá! Bạn trả lời đúng gần hết các câu, thật đáng khen!','Hoan hô! Bạn là một nhà thám hiểm giỏi, đủ 3 sao rồi!'];
 function FIREWORKS(ms){
   try{
     if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -2231,7 +2280,7 @@ function showResult(){
   app.innerHTML='';
   var c=el('div','card');
   var msg=st===3?FWMSG[Math.floor(Math.random()*FWMSG.length)]:(st===2?'Giỏi lắm! Ôn thêm một chút là đạt 3 sao!':(st===1?'Cố gắng lên! Hãy đọc lại nội dung chính rồi thử lại nhé.':'Đừng buồn! Đọc lại nội dung chính và làm lại nào.'));
-  c.innerHTML='<div class="big">'+starStr(st)+'</div><h2 style="text-align:center">'+msg+'</h2><p style="text-align:center">Bạn đạt <b>'+Math.round(avg*100)+'%</b> số điểm ở trạm "'+D[kh][Q.i].t+'".</p>';
+  c.innerHTML='<div style="text-align:center"><img class="'+(st===3?'sjump':'')+'" alt="" style="height:150px;width:auto" src="'+IMG('img/sold_'+(st===3?'cheer':'wave')+'.png')+'"></div><div class="big">'+starStr(st)+'</div><h2 style="text-align:center">'+msg+'</h2><p style="text-align:center">Bạn đạt <b>'+Math.round(avg*100)+'%</b> số điểm ở trạm "'+D[kh][Q.i].t+'".</p>';
   var row=el('div','row');row.style.justifyContent='center';
   var again=el('button','btn ghost','🔄 Làm lại');again.onclick=function(){startQuiz(Q.i)};
   var read=el('button','btn ghost','📖 Đọc lại bài');read.onclick=function(){showLesson(Q.i)};
@@ -2419,7 +2468,7 @@ var hg=null,hs=null;
 function showHome(){
   window.scrollTo(0,0);kh=null;app.innerHTML='';
   var hero=el('div','hero');
-  hero.innerHTML=ROBOT+'<div class="bubble"><b>Bit:</b> Chào bạn! Hãy chọn <b>khối lớp</b>, rồi chọn <b>môn học</b> muốn ôn tập nhé!</div>';
+  hero.innerHTML=HEROIMG()+'<div class="bubble"><b>Chú lính:</b> Chào bạn! Hãy chọn <b>khối lớp</b>, rồi chọn <b>môn học</b> muốn ôn tập nhé!</div>';
   app.appendChild(hero);
   var c=el('div','card');
   c.innerHTML='<h2 style="margin-top:0">Chọn khối và môn học</h2>'
