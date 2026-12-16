@@ -103,7 +103,7 @@ button{font:inherit;cursor:pointer}
 <div class="top">
   <h1>🚀 Hành trình khám phá<br><small style="font-weight:400;color:var(--mut)">Ôn tập cuối học kì I · Chào mừng ngày thành lập Quân đội nhân dân Việt Nam 22/12 ⭐</small></h1>
   
-  <button class="btn ghost" id="whobtn" style="padding:8px 14px" title="Đổi người học">👤 Chưa nhập tên</button>
+  <button class="btn ghost" id="whobtn" style="padding:8px 14px" title="Thoát để bạn khác vào ôn">👤 Chưa nhập tên</button>
   <button class="btn ghost" id="homebtn" style="padding:8px 14px">🏠 Chọn môn học</button>
 </div>
 <div class="wrap" id="app"></div>
@@ -2044,14 +2044,14 @@ try{save=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){save={}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 var WEBHOOK='https://script.google.com/macros/s/AKfycbwzVQmexd40aMqZ7Z1fvvC20hHyj6b7YAt8YqY0D5S7J6OLmhYanhj41qCL3Qgl91eE/exec',PLAYER=null,QK='hanhtrinh-queue';
 function pSlug(p){return (p.name+'|'+p.cls).toLowerCase().replace(/\s+/g,' ').trim()}
-function plist(){try{return JSON.parse(localStorage.getItem('hanhtrinh-players')||'[]')}catch(e){return []}}
+function plist(){return []}
 function setPlayer(p){
-  PLAYER=p;try{localStorage.setItem('hanhtrinh-player',JSON.stringify(p));var L=plist().filter(function(x){return pSlug(x)!==pSlug(p)});L.unshift(p);localStorage.setItem('hanhtrinh-players',JSON.stringify(L.slice(0,60)))}catch(e){}
+  PLAYER=p;try{sessionStorage.setItem('hanhtrinh-player',JSON.stringify(p))}catch(e){}
   KEY='hanhtrinh-hk1-v1-'+pSlug(p);try{save=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){save={}}
-  var b=document.getElementById('whobtn');if(b)b.textContent='👤 '+p.name+' · '+p.cls;
+  var b=document.getElementById('whobtn');if(b)b.textContent='🚪 Thoát · '+p.name+' · '+p.cls;
   try{var g0=+localStorage.getItem(KEY+'-hg');hg=(g0>=1&&g0<=5)?g0:null}catch(e){}
 }
-function loadPlayer(){var p=null;try{p=JSON.parse(localStorage.getItem('hanhtrinh-player')||'null')}catch(e){}if(p&&p.name&&p.cls)setPlayer(p);return !!PLAYER}
+function loadPlayer(){var p=null;try{localStorage.removeItem('hanhtrinh-player');localStorage.removeItem('hanhtrinh-players');p=JSON.parse(sessionStorage.getItem('hanhtrinh-player')||'null')}catch(e){}if(p&&p.name&&p.cls)setPlayer(p);return !!PLAYER}
 function askPlayer(cb){
   window.scrollTo(0,0);kh=null;app.innerHTML='';
   var hero=el('div','hero');hero.innerHTML=HEROIMG()+'<div class="bubble"><b>Chú lính:</b> Xin chào! Bạn hãy cho mình biết <b>họ tên</b> và <b>lớp</b> nhé!</div>';app.appendChild(hero);
@@ -2543,7 +2543,17 @@ function showHome(){
   };
 }
 $('#homebtn').onclick=function(){if(PLAYER)showHome();else askPlayer(showHome)};
-$('#whobtn').onclick=function(){askPlayer(showHome)};
+function LOGOUT(){
+  PLAYER=null;try{sessionStorage.removeItem('hanhtrinh-player')}catch(e){}
+  KEY='hanhtrinh-hk1-v1';save={};hg=null;hs=null;
+  var b=document.getElementById('whobtn');if(b)b.textContent='👤 Chưa nhập tên';
+  askPlayer(showHome);
+}
+$('#whobtn').onclick=LOGOUT;
+var IDLE=null;
+function resetIdle(){clearTimeout(IDLE);IDLE=setTimeout(function(){if(PLAYER)LOGOUT()},10*60*1000)}
+['click','keydown','touchstart','mousemove'].forEach(function(ev){document.addEventListener(ev,resetIdle,{passive:true})});
+resetIdle();
 if(loadPlayer())showHome();else askPlayer(showHome);
 FLUSH();
 </script>
