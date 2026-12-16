@@ -97,9 +97,13 @@ button{font:inherit;cursor:pointer}
 @media (max-width:560px){.top{padding:8px 12px;gap:8px}.top h1{min-width:0;font-size:1rem}.top h1 small{display:none}.top label{display:none}.wrap{padding:12px}.hero .himg{flex:none;height:96px;width:auto}
 .hero svg{width:64px;height:64px}.hero .himg{height:78px}}
 .note{font-size:.88rem;color:var(--mut);text-align:center;margin:20px 0 6px}
-.bigsel{width:100%;font:inherit;font-size:1.1rem;padding:12px 14px;border-radius:14px;border:3px solid var(--pri);background:#fff;color:var(--ink);font-weight:700}.bigsel:disabled{opacity:.6}.big{color:#f5a623}.note{margin:20px auto 6px!important;max-width:900px;padding:0 18px}.top{padding-left:max(18px,calc((100% - 900px)/2 + 18px))!important;padding-right:max(18px,calc((100% - 900px)/2 + 18px))!important}.note{text-wrap:balance}@media (max-width:640px){.note{font-size:.76rem}}</style>
+.bigsel{width:100%;font:inherit;font-size:1.1rem;padding:12px 14px;border-radius:14px;border:3px solid var(--pri);background:#fff;color:var(--ink);font-weight:700}.bigsel:disabled{opacity:.6}.big{color:#f5a623}.note{margin:20px auto 6px!important;max-width:900px;padding:0 18px}.top{padding-left:max(18px,calc((100% - 900px)/2 + 18px))!important;padding-right:max(18px,calc((100% - 900px)/2 + 18px))!important}.note{text-wrap:balance}@media (max-width:640px){.note{font-size:.76rem}}#stbg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;opacity:.3;filter:blur(1.2px);pointer-events:none;display:none}
+#app,.note{position:relative;z-index:1}
+body.playing .card{background:color-mix(in srgb,var(--card) 80%,transparent)}
+</style>
 </head>
 <body>
+<div id="stbg" aria-hidden="true"></div>
 <div class="top">
   <h1>🚀 Hành trình khám phá<br><small style="font-weight:400;color:var(--mut)">Ôn tập cuối học kì I · Chào mừng ngày thành lập Quân đội nhân dân Việt Nam 22/12 ⭐</small></h1>
   
@@ -2053,6 +2057,7 @@ function setPlayer(p){
 }
 function loadPlayer(){var p=null;try{localStorage.removeItem('hanhtrinh-player');localStorage.removeItem('hanhtrinh-players');p=JSON.parse(sessionStorage.getItem('hanhtrinh-player')||'null')}catch(e){}if(p&&p.name&&p.cls)setPlayer(p);return !!PLAYER}
 function askPlayer(cb){
+  var _d=document.getElementById('stbg');if(_d){_d.style.display='none';document.body.classList.remove('playing')}
   window.scrollTo(0,0);kh=null;app.innerHTML='';
   var hero=el('div','hero');hero.innerHTML=HEROIMG()+'<div class="bubble"><b>Chú lính:</b> Xin chào! Bạn hãy cho mình biết <b>họ tên</b> và <b>lớp</b> nhé!</div>';app.appendChild(hero);
   var c=el('div','card');
@@ -2121,7 +2126,7 @@ var CH_A=[[300, 125, 0], [332, 162, -1], [332, 207, -1], [367, 232, -1], [497, 2
 function CHAIN_FOR(n){
   var c=(n>=8)?CH_B:CH_A,ids=(n===7)?[0,1,2,3,4,5,6,7]:(n===6?[0,1,3,4,5,6,7]:(n===5?[0,2,4,5,6,7]:[0,1,2,3,4,8,5,6,7]));
   var wp=c.map(function(w){return [w[0],w[1]]}),pos=ids.map(function(id){for(var k=0;k<c.length;k++){if(c[k][2]===id)return k}return 0});
-  return {wp:wp,pos:pos,pts:pos.map(function(k){return wp[k]})};
+  return {wp:wp,pos:pos,ids:ids,pts:pos.map(function(k){return wp[k]})};
 }
 function SPL(wp,upto){
   var d='M'+wp[0][0]+' '+wp[0][1],N=wp.length;
@@ -2192,8 +2197,15 @@ function drawMap(L,onLocked){
 }
 
 /* ---------- Bản đồ hành trình ---------- */
+function STBG(i){
+  var d=document.getElementById('stbg');if(!d)return;
+  if(i===-1||!kh||!D[kh]){d.style.display='none';document.body.classList.remove('playing');return}
+  var id=(i===-2)?7:CHAIN_FOR(D[kh].length).ids[i];
+  if(id===undefined){d.style.display='none';document.body.classList.remove('playing');return}
+  d.style.backgroundImage='url('+IMG('img/bg_'+id+'.jpg')+')';d.style.display='block';document.body.classList.add('playing');
+}
 function showMap(){
-  window.scrollTo(0,0);
+  STBG(-1);window.scrollTo(0,0);
   var L=D[kh],got=0,tot=L.length*3,nx=nextIdx(L);
   for(var i=0;i<L.length;i++){got+=starsOf(kh,i)}
   app.innerHTML='';
@@ -2211,6 +2223,7 @@ function showMap(){
 /* ---------- Nhận huy chương ---------- */
 var SOLDIER='<svg viewBox="0 0 100 112" style="width:210px;height:auto" aria-hidden="true">'+ROBOTBODY+'<path d="M62 84l6 14 6-14z" fill="#d62828"/><circle cx="68" cy="100" r="9" fill="#ffd400" stroke="#e0a800" stroke-width="2"/><polygon points="68,93.5 70,98.5 75.5,98.5 71,101.7 72.8,107 68,103.7 63.2,107 65,101.7 60.5,98.5 66,98.5" fill="#d62828"/></svg>';
 function showReward(){
+  STBG(-2);
   window.scrollTo(0,0);
   var L=D[kh];
   if(nextIdx(L)<L.length){showMap();return}
@@ -2230,7 +2243,7 @@ function showReward(){
 
 /* ---------- Nội dung bài ---------- */
 function showLesson(i){
-  window.scrollTo(0,0);
+  STBG(i);window.scrollTo(0,0);
   var b=D[kh][i];
   app.innerHTML='';
   var cr=el('div','crumb');
@@ -2250,6 +2263,7 @@ function showLesson(i){
 var Q;
 function startQuiz(i){Q={i:i,n:0,sc:[],list:D[kh][i].q};showQ()}
 function showQ(){
+  STBG(Q.i);
   window.scrollTo(0,0);
   var b=D[kh][Q.i],q=Q.list[Q.n];
   app.innerHTML='';
@@ -2509,7 +2523,7 @@ function subjOf(g){return g<=2?['toan','tv']:(g===3?['toan','tv','tin','cn']:['t
 function LBL(id){var p=id.split('-'),n='';SUBJ.forEach(function(s){if(s[0]===p[0])n=s[1]});return n+' '+p[1]}
 var hg=null,hs=null;
 function showHome(){
-  window.scrollTo(0,0);kh=null;app.innerHTML='';
+  STBG(-1);window.scrollTo(0,0);kh=null;app.innerHTML='';
   var hero=el('div','hero');
   hero.innerHTML=HEROIMG()+'<div class="bubble"><b>Chú lính:</b> Chào bạn! Hãy chọn <b>môn học</b> muốn ôn tập nhé!</div>';
   app.appendChild(hero);
