@@ -28,7 +28,7 @@ button:disabled{cursor:default}
 .top{background:var(--band);color:#fff;padding:22px 0 18px}
 .top .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(34px,6vw,50px)}
-.who{display:flex;gap:10px;flex:0 1 420px}
+.who p{flex-basis:100%;background:#ffc928;color:#10293d;border-radius:10px;padding:6px 12px;font-weight:600}.who{display:flex;flex-wrap:wrap;gap:10px;flex:0 1 420px}
 .who label{font-size:14px;flex:1}.who label:first-child{flex:2}
 .who input{display:block;width:100%;font:inherit;font-size:16px;min-height:44px;border:0;border-radius:10px;padding:6px 12px;background:#fff;color:#10293d}
 #scene{display:block;width:100%;height:clamp(240px,42vw,430px)}
@@ -57,7 +57,7 @@ h1{font-size:clamp(34px,6vw,50px)}
 #words p{margin-bottom:12px}
 </style>
 <header class="top"><div class="in"><div><h1 id="tt">Ôn tập Khoa học 4</h1><p id="tp">Cuối học kì 1 – Kết nối tri thức với cuộc sống</p></div>
-<div class="who"><label>Họ và tên<input id="ten" autocomplete="off" maxlength="50"></label><label>Lớp<input id="lop" autocomplete="off" maxlength="10"></label></div></div></header>
+<div class="who"><label>Họ và tên<input id="ten" autocomplete="off" maxlength="50"></label><label>Lớp<input id="lop" autocomplete="off" maxlength="10"></label><p id="nhac" role="alert" hidden>Em điền họ tên và lớp trước khi làm bài nhé!</p></div></div></header>
 <div id="subs"><div class="in"><button id="m2" data-a="sub" data-v="2" aria-pressed="false">Toán</button><button id="m3" data-a="sub" data-v="3" aria-pressed="false">Tiếng Việt</button><button id="m0" data-a="sub" data-v="0" aria-pressed="false">Khoa học</button><button id="m4" data-a="sub" data-v="4" aria-pressed="false">Lịch sử và Địa lí</button><button id="m5" data-a="sub" data-v="5" aria-pressed="false">Công nghệ</button><button id="m1" data-a="sub" data-v="1" aria-pressed="false">Tiếng Anh</button><button id="m6" data-a="sub" data-v="6" aria-pressed="false">Tin học</button></div></div>
 <svg id="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cảnh hồ nước có mặt trời, mây, cây, con trâu, cái trống và bếp lửa">
 <defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#5cbcf0"/><stop offset="1" stop-color="#d9f3fb"/></linearGradient><linearGradient id="lk" x2="0" y2="1"><stop stop-color="#3aa7dd"/><stop offset="1" stop-color="#0a62a8"/></linearGradient></defs>
@@ -535,6 +535,14 @@ let store={best:{},ten:'',lop:''};try{store={...store,...JSON.parse(localStorage
 const save=()=>{try{localStorage.setItem('kh4',JSON.stringify(store))}catch(e){}};
 const all=o=>o.startsWith('Tất cả');
 // S.m: exam|topic|essay ; L: [{i, ord}] ; A: câu trả lời ; D: đã chấm từng câu
+// ===== GỬI KẾT QUẢ: link /exec của Apps Script người nhận. Để trống thì app không gửi gì =====
+const NHAN='https://script.google.com/macros/s/AKfycbyrC0CPJ39oT3_3Ot3eCnsyqA8G7UOSrZv44lBSWKcuFPONG3x7B99OpuzAlWvDyBrTQw/exec';
+let cho=[];try{cho=JSON.parse(localStorage.getItem('kh4gui')||'[]')}catch(e){}
+const giu=()=>{try{localStorage.setItem('kh4gui',JSON.stringify(cho.slice(-200)))}catch(e){}};
+let ban=false;
+async function gui(){if(!NHAN||ban)return;ban=true;try{while(cho.length){await fetch(NHAN,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(cho[0])});cho.shift();giu()}}catch(e){}ban=false;tin()}
+const tin=()=>{const x=$('guiT');if(x)x.textContent=!NHAN?'':cho.length?'Chưa gửi được kết quả. App sẽ tự gửi lại khi có mạng.':'Đã gửi kết quả cho thầy cô.'};
+addEventListener('online',gui);setTimeout(gui,1500);
 const shut={};let S=null,M=SUB[store.mon]?+store.mon:2;
 const parts=q=>q.k=='mc'||q.k=='go'?1:q.k=='ds'?q.s.length:q.k=='noi'?q.p.length:q.w.length;
 const key=q=>q.k=='noi'?q.p.map(p=>p[1]):q.w;
@@ -597,12 +605,13 @@ function result(){const N=S.L.length,sum=S.L.reduce((s,l,i)=>s+frac(i),0),d=sum/
  const w=T.map((t,k)=>{const x=S.L.map((l,i)=>i).filter(i=>Q[S.L[i].i].t==k);return x.length?[t,Math.round(x.reduce((s,i)=>s+frac(i),0)/x.length*100)]:0}).filter(Boolean);
  const who=[store.ten,store.lop&&'lớp '+store.lop].filter(Boolean).join(', ');
  const bad=S.L.map((l,i)=>i).filter(i=>frac(i)<1);
- return`<div class="score"><strong>${num(d)}</strong><div><h2 class="q" tabindex="-1">${d>=9?'Xuất sắc!':d>=7?'Em làm tốt lắm!':d>=5?'Khá rồi, cố thêm nhé!':'Em ôn lại rồi thử lần nữa nhé!'}</h2><p>${who?esc(who)+'<br>':''}Đúng trọn vẹn ${ok} trên ${N} câu, làm trong ${min} phút</p></div></div>`+(w.length>1?`<h2>Kết quả từng chủ đề</h2>${w.map(x=>`<div class="res">${x[0]}: ${x[1]}%<span class="bar"><i style="width:${x[1]}%"></i></span></div>`).join('')}`:'')+
+ return`<div class="score"><strong>${num(d)}</strong><div><h2 class="q" tabindex="-1">${d>=9?'Xuất sắc!':d>=7?'Em làm tốt lắm!':d>=5?'Khá rồi, cố thêm nhé!':'Em ôn lại rồi thử lần nữa nhé!'}</h2><p>${who?esc(who)+'<br>':''}Đúng trọn vẹn ${ok} trên ${N} câu, làm trong ${min} phút</p><p id="guiT">${NHAN?'Đang gửi kết quả...':''}</p></div></div>`+(w.length>1?`<h2>Kết quả từng chủ đề</h2>${w.map(x=>`<div class="res">${x[0]}: ${x[1]}%<span class="bar"><i style="width:${x[1]}%"></i></span></div>`).join('')}`:'')+
  (bad.length?`<h2 style="margin-top:26px">Câu cần xem lại</h2>${bad.map(i=>`<button class="opt" style="margin-top:10px" data-a="to" data-v="${i}">Câu ${i+1}. ${Q[S.L[i].i].q}</button>`).join('')}`:'')+
  `<div class="nav"><button data-a="home">Về trang đầu</button><button class="go" data-a="again">Làm lại</button></div>`}
 function act(a,v){const n=S&&S.n,l=S&&S.L[n];let mv=0;
  if(a=='home')return home();
  if(a=='sub'){M=+v;store.mon=M;save();return home(1)}
+ if(NHAN&&(a=='exam'||a=='topic')&&(!store.ten||!store.lop)){$('nhac').hidden=false;scrollTo(0,0);return $(store.ten?'lop':'ten').focus()}
  if(a=='exam'||a=='essay')return start(a);
  if(a=='topic')return start(a,+v);
  if(a=='again')return start(S.m,S.t);
@@ -619,13 +628,14 @@ function act(a,v){const n=S&&S.n,l=S&&S.L[n];let mv=0;
  if(a=='submit'){if(S.L.every((l,i)=>full(i)))a='finish';else S.ask=1}
  if(a=='noask')S.ask=0;
  if(a=='finish'){S.done=true;S.ask=0;S.t1=Date.now();S.view='r';mv=1;
+  if(NHAN){const N=S.L.length,z=S.L.reduce((s,l,i)=>s+frac(i),0);cho.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),ts:S.t1,ten:store.ten,lop:store.lop,mon:SUB[S.M].nm,bai:S.m=='exam'?'Đề thi thử':T[S.t],diem:Math.round(z/N*100)/10,dung:S.L.filter((l,i)=>frac(i)==1).length,tong:N,phut:Math.max(1,Math.round((S.t1-S.t0)/6e4))});giu();setTimeout(gui)}
   if(S.m=='topic'){const p=Math.round(S.L.reduce((s,l,i)=>s+frac(i),0)/S.L.length*100);store.best[S.t]=Math.max(store.best[S.t]||0,p);save()}}
  if(a=='res'){S.view='r';mv=1}
  draw(mv)}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v)});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='tl')S.A[S.n]=t.value;
  if(t.id=='go'){S.A[S.n]=[t.value.trim()?t.value:null];const c=document.querySelector('[data-a=check]');if(c){c.disabled=!t.value.trim();c.style.opacity=c.disabled?.45:1}}
- if(t.id=='ten'||t.id=='lop'){store[t.id]=t.value.trim();save()}
+ if(t.id=='ten'||t.id=='lop'){store[t.id]=t.value.trim();save();if(store.ten&&store.lop)$('nhac').hidden=true}
  if(t.dataset.j)S.D[t.dataset.n][t.dataset.j]=t.checked});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='go'&&e.target.value.trim()&&!e.isComposing){e.preventDefault();const b=document.querySelector('[data-a=check]')||document.querySelector('.nav [data-a=next]');if(b)b.click()}});
 // ===== CÚ MÈO: trợ lí hỏi đáp theo kiến thức soạn sẵn, không gửi dữ liệu đi đâu =====
